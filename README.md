@@ -1,65 +1,76 @@
 # 🔐 Odoo Security Scanner v2.0
 
-> Advanced automated security framework for Odoo ERP deployments
+> **Automated security assessment framework for Odoo web applications**  
+> Modular · Fast · Multi-format Reports · CVE-Aware
 
-[![Python](https://img.shields.io/badge/Python-3.8+-blue)](https://python.org)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Author](https://img.shields.io/badge/Author-Muhammad%20Hussain-purple)](https://github.com/mhussainx94)
+---
+
+## 📌 Overview
+
+Odoo Security Scanner v2.0 is a professional-grade security auditing tool built specifically for Odoo ERP deployments. It performs deep reconnaissance across network exposure, SSL/TLS configuration, HTTP security headers, Odoo-specific endpoint risks, authentication hardening, and known CVE vulnerabilities — then generates actionable reports in JSON, TXT, and HTML formats.
+
+Built for **security researchers**, **penetration testers**, **system administrators**, and **Odoo developers** who need a fast, reliable way to assess the security posture of an Odoo instance.
+
+> ⚠️ **Authorized use only.** Do not scan systems without explicit permission.
 
 ---
 
 ## ✨ Features
 
-| Module | What it does |
-|--------|-------------|
-| 🔌 **Port Scanner** | Detects all exposed ports with nmap/socket fallback |
-| 🔒 **SSL/TLS Analyzer** | Checks TLS version, cipher suites, expiry, self-signed |
-| 🛡 **Security Headers** | 7 headers checked + cookie flag audit |
-| 🔍 **Odoo Detector** | Version detection, DB manager, XML-RPC, rate limiting |
-| ⚠ **CVE Lookup** | Matches detected version against known CVE database |
-| 📊 **HTML Reports** | Professional styled reports with risk scoring |
-| 🌐 **Web Dashboard** | Flask UI for running scans and downloading reports |
-| 📦 **Batch Scanning** | Scan multiple targets from a file |
+### 🔌 Port Scanner
+- Scans common ports (22, 80, 443, 3306, 5432, 8069, 8072, etc.)
+- Flags dangerous exposed services (SSH, MySQL, PostgreSQL)
+- Risk-scores each finding
 
----
+### 🔒 SSL / TLS Analysis
+- Detects SSL configuration, TLS version in use
+- Checks for expired, self-signed, or misconfigured certificates
+- Reports certificate issuer and days remaining
 
-## 📦 Installation
+### 🛡 HTTP Security Headers
+- Detects presence/absence of critical headers (HSTS, CSP, X-Frame-Options, etc.)
+- Checks for server version leakage via `Server` and `X-Powered-By` headers
+- Audits cookie security flags (Secure, HttpOnly, SameSite)
+- Provides specific fix recommendations per missing header
 
-```bash
-git clone https://github.com/mhussainx94/odoo-security-scanner.git
-cd odoo-security-scanner
-pip install -r requirements.txt
-```
+### 🔍 Odoo-Specific Security Checks
+- Detects Odoo installation and version (from HTML, API, and response patterns)
+- Checks if **Database Manager** (`/web/database/manager`) is publicly accessible
+- Checks if **Database List API** is exposing database names
+- Tests **XML-RPC** endpoint accessibility
+- Detects **rate limiting** on the login endpoint
+- Scans 12+ sensitive Odoo endpoints with severity ratings
+- Detects installed apps (eCommerce, Blog/CMS)
+- Parses `robots.txt` for sensitive path disclosures
 
----
+### 🔑 Authentication Security
+- Tests login page for CAPTCHA protection
+- Simulates 5 rapid failed login attempts to detect rate limiting
+- Checks for account lockout policy
+- Tests 5 common default credential pairs (admin:admin, etc.)
+- Reports found credentials with masked output
 
-## 🚀 Usage
+### ⚠️ CVE Vulnerability Lookup
+- Matches detected Odoo version against a local CVE database
+- Reports CVE ID, CVSS score, severity, description, and fix version
+- Supports CRITICAL, HIGH, MEDIUM, and LOW severity classifications
 
-### CLI — Single Target
-```bash
-python3 odoo_scanner.py https://demo.odoo.com
-```
+### ⚡ Availability & Response Check
+- Measures response time and classifies performance
+- Detects non-200 HTTP responses
 
-### CLI — Custom Output Directory
-```bash
-python3 odoo_scanner.py https://myodoo.com --output /tmp/reports
-```
+### 📊 Risk Analysis & Recommendations
+- Calculates per-category risk scores (0–10 scale)
+- Computes weighted overall risk score
+- Classifies risk level: 🟢 LOW / 🟡 MEDIUM / 🔴 HIGH / 🚨 CRITICAL
+- Generates prioritized recommendations (CRITICAL → IMPORTANT → RECOMMENDED)
 
-### CLI — Quiet Mode (no console output)
-```bash
-python3 odoo_scanner.py https://myodoo.com --quiet
-```
-
-### CLI — Batch Scan (multiple targets)
-```bash
-python3 odoo_scanner.py --targets targets_example.txt --output results/
-```
-
-### Web Dashboard
-```bash
-python3 app.py
-# Open http://localhost:5000
-```
+### 💾 Multi-Format Report Generation
+| Format | Contents |
+|--------|----------|
+| **JSON** | Full structured scan data for integration/automation |
+| **TXT**  | Clean human-readable summary report |
+| **HTML** | Professional dark-themed interactive report with gauges, tables, and CVE listings |
 
 ---
 
@@ -67,78 +78,146 @@ python3 app.py
 
 ```
 odoo-security-scanner/
-├── odoo_scanner.py          # Main CLI scanner
-├── app.py                   # Flask web dashboard
-├── requirements.txt
-├── targets_example.txt      # Example batch scan file
+│
+├── app.py                      # Web UI entry point (Flask)
+├── odoo_scanner.py             # CLI entry point
+│
 ├── modules/
-│   ├── colors.py            # Terminal colors
-│   ├── port_scanner.py      # Port scanning
-│   ├── ssl_checker.py       # SSL/TLS analysis
-│   ├── header_checker.py    # HTTP security headers
-│   ├── odoo_detector.py     # Odoo-specific checks
-│   ├── cve_lookup.py        # CVE database matching
-│   └── report_generator.py  # JSON / TXT / HTML reports
+│   ├── __init__.py
+│   ├── base.py                 # Base module with shared utilities
+│   ├── colors.py               # Terminal color constants
+│   ├── port_scanner.py         # Port scanning module
+│   ├── ssl_checker.py          # SSL/TLS analysis module
+│   ├── header_checker.py       # HTTP security headers module
+│   ├── odoo_detector.py        # Odoo-specific detection module
+│   ├── auth_checker.py         # Authentication security module
+│   ├── cve_lookup.py           # CVE database lookup module
+│   └── report_generator.py     # JSON / TXT / HTML report generator
+│
 ├── data/
-│   └── odoo_cves.json       # Local CVE database
-└── reports/                 # Auto-generated scan reports
+│   └── odoo_cves.json          # Local CVE database for Odoo versions
+│
+├── templates/                  # Flask HTML templates (web UI)
+├── static/                     # Static assets for web UI
+├── reports/                    # Generated scan reports (auto-created)
+├── screenshots/                # Tool screenshots
+│
+├── targets_example.txt         # Example batch targets file
+├── requirements.txt            # Python dependencies
+├── .gitignore
+└── README.md
 ```
 
 ---
 
-## 📊 What Gets Checked
+## ⚙️ Installation
 
-### Security Headers (7 checked)
-- `X-Frame-Options` — Clickjacking protection
-- `X-Content-Type-Options` — MIME sniffing protection
-- `Strict-Transport-Security` — Force HTTPS (HSTS)
-- `Content-Security-Policy` — XSS & injection protection
-- `X-XSS-Protection` — Legacy XSS filter
-- `Referrer-Policy` — Referrer data control
-- `Permissions-Policy` — Browser feature control
+**Clone the repository:**
+```bash
+git clone https://github.com/mhussainx94/odoo-security-scanner.git
+cd odoo-security-scanner
+```
 
-### Odoo-Specific Checks
-- `/web/database/manager` — public access detection
-- `/web/database/list` — database enumeration
-- `/xmlrpc/2/common` and `/xmlrpc/2/object` — XML-RPC exposure
-- Login rate limiting detection
-- Odoo version fingerprinting
-- Installed app enumeration (eCommerce, Blog, etc.)
-- `robots.txt` and `sitemap.xml` analysis
+**Install dependencies:**
+```bash
+pip install -r requirements.txt
+```
 
-### SSL/TLS
-- Certificate validity and expiry
-- Self-signed detection
-- Deprecated protocol detection (TLS 1.0/1.1)
-- Weak cipher suite detection
-- Issuer verification
+> Requires **Python 3.8+**
 
 ---
 
-## 📄 Report Formats
+## 🚀 Usage
 
-Each scan generates three report formats in `reports/`:
-- `odoo_scan_TIMESTAMP.html` — Full styled HTML report
-- `odoo_scan_TIMESTAMP.json` — Machine-readable JSON
-- `odoo_scan_TIMESTAMP.txt` — Plain text summary
+### Single Target Scan
+```bash
+python3 odoo_scanner.py https://demo.odoo.com
+```
+
+### Scan with Custom Output Directory
+```bash
+python3 odoo_scanner.py http://192.168.1.100:8069 --output /tmp/reports
+```
+
+### Quiet Mode (no console output)
+```bash
+python3 odoo_scanner.py https://myodoo.com --quiet
+```
+
+### Hide Fix Suggestions
+```bash
+python3 odoo_scanner.py https://myodoo.com --no-verbose
+```
+
+### Batch Scan (Multiple Targets)
+```bash
+python3 odoo_scanner.py --targets targets_example.txt --output results/
+```
+
+**targets_example.txt format:**
+```
+# One target per line, lines starting with # are ignored
+https://odoo1.example.com
+https://odoo2.example.com
+http://192.168.1.100:8069
+```
 
 ---
 
-## ⚠️ Disclaimer
+## 📤 Output
 
-This tool is intended **for authorized security testing and educational purposes only**.
-Do not scan systems you do not own or have explicit written permission to test.
-The author is not responsible for any misuse of this tool.
+After each scan, three report files are saved to the output directory:
+
+```
+reports/
+├── odoo_scan_20260525_143000.json   # Full structured data
+├── odoo_scan_20260525_143000.txt    # Human-readable summary
+└── odoo_scan_20260525_143000.html   # Interactive visual report
+```
+
+The HTML report includes:
+- Overall risk score with visual gauge
+- Per-category score breakdowns
+- Port exposure map
+- SSL/TLS certificate details
+- Missing/present security headers with fix hints
+- Odoo endpoint exposure table
+- CVE vulnerability table with CVSS scores
+- Prioritized recommendations
+
+---
+
+## 📊 Risk Scoring
+
+Each category is scored from **0 (safe) to 10 (critical)**. The overall score is the average across all categories:
+
+| Score Range | Risk Level |
+|-------------|------------|
+| 0.0 – 2.5   | 🟢 LOW      |
+| 2.6 – 5.0   | 🟡 MEDIUM   |
+| 5.1 – 7.5   | 🔴 HIGH     |
+| 7.6 – 10.0  | 🚨 CRITICAL |
+
+---
+
+## 🛡 Security Disclaimer
+
+This tool is intended **for educational purposes and authorized security testing only**.
+
+- Only scan systems you own or have explicit written permission to test.
+- The author is not responsible for any misuse of this tool.
+- Default credential testing and rate-limit probing are invasive — use responsibly.
 
 ---
 
 ## 👤 Author
 
-**Muhammad Hussain** — Cybersecurity Student  
+**Muhammad Hussain**  
+Cybersecurity Student  
 GitHub: [github.com/mhussainx94](https://github.com/mhussainx94)
 
 ---
 
-## 📜 License
+## 📄 License
 
-MIT License — see [LICENSE](LICENSE) for details.
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
