@@ -1,0 +1,68 @@
+{
+  "cves": [
+    {
+      "id": "CVE-2023-3901",
+      "affects_versions": ["16.0"],
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "description": "SQL injection vulnerability in domain filtering",
+      "fix_version": "16.0.20231001"
+    },
+    {
+      "id": "CVE-2023-1440",
+      "affects_versions": ["15.0", "14.0"],
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "description": "Remote code execution via crafted XML-RPC request",
+      "fix_version": "15.0.20230601"
+    },
+    {
+      "id": "CVE-2022-30285",
+      "affects_versions": ["14.0", "13.0", "12.0"],
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "description": "Improper access control allows privilege escalation",
+      "fix_version": "14.0.20220801"
+    },
+    {
+      "id": "CVE-2021-44548",
+      "affects_versions": ["14.0", "13.0"],
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "description": "Authentication bypass vulnerability in database manager",
+      "fix_version": "14.0.20211215"
+    },
+    {
+      "id": "CVE-2021-26947",
+      "affects_versions": ["13.0", "12.0", "11.0"],
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "description": "XSS vulnerability in web client allows session hijacking",
+      "fix_version": "13.0.20210301"
+    },
+    {
+      "id": "CVE-2020-11075",
+      "affects_versions": ["12.0", "11.0", "10.0"],
+      "severity": "HIGH",
+      "cvss": 8.0,
+      "description": "SSRF vulnerability allows internal network scanning",
+      "fix_version": "12.0.20200601"
+    },
+    {
+      "id": "CVE-2019-14322",
+      "affects_versions": ["12.0", "11.0", "10.0", "9.0"],
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "description": "Path traversal vulnerability allows arbitrary file read",
+      "fix_version": "12.0.20190901"
+    },
+    {
+      "id": "CVE-2018-14821",
+      "affects_versions": ["11.0", "10.0", "9.0"],
+      "severity": "MEDIUM",
+      "cvss": 6.1,
+      "description": "Open redirect vulnerability in login page",
+      "fix_version": "11.0.20181101"
+    }
+  ]
+}

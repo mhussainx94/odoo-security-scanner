@@ -1,0 +1,1 @@
+# Odoo Security Scanner Modules
